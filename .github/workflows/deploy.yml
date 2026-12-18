@@ -1,9 +1,9 @@
-name: ShopVerse CI/CD
+name: ShopVerse CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -19,27 +19,33 @@ jobs:
       - name: Build Docker image
         run: docker build -t shopverse:test .
 
-      - name: Run Docker container
-        run: |
-          docker run -d \
-            --name shopverse-test \
-            -p 127.0.0.1:8080:80 \
-            shopverse:test
+      - name: Start test container
+        run: docker run -d --name shopverse-test -p 127.0.0.1:8080:80 shopverse:test
 
-      -       - name: Test website
+      - name: Wait for Nginx and verify homepage
         run: |
-          for i in {1..15}; do
-            echo "Checking website... Attempt $i"
-
-            if curl -fsS http://127.0.0.1:8080 -o /tmp/index.html &&
-               grep -q "ShopVerse" /tmp/index.html; then
-              echo "Website is running successfully!"
+          for attempt in {1..15}; do
+            echo "Attempt $attempt of 15"
+            if curl -fsS --max-time 3 http://127.0.0.1:8080/ -o /tmp/home.html; then
+              cmp index.html /tmp/home.html
               exit 0
             fi
-
             sleep 2
           done
-
-          echo "Website failed to start or returned unexpected content"
-          docker logs shopverse-test
+          echo "Nginx did not respond successfully"
           exit 1
+
+      - name: Verify CSS and JavaScript
+        run: |
+          for file in style.css script.js; do
+            curl -fsS --max-time 5 "http://127.0.0.1:8080/$file" -o "/tmp/$file"
+            cmp "$file" "/tmp/$file"
+          done
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs shopverse-test || true
+
+      - name: Clean up
+        if: always()
+        run: docker rm -f shopverse-test || true
