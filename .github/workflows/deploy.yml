@@ -1,0 +1,41 @@
+name: ShopVerse CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker build -t shopverse:test .
+
+      - name: Run Docker container
+        run: |
+          docker run -d \
+            --name shopverse-test \
+            -p 127.0.0.1:8080:80 \
+            shopverse:test
+
+      - name: Test website
+        run: |
+          curl -fsS --retry 5 --retry-connrefused \
+            http://localhost:8080 | grep -q "ShopVerse"
+
+      - name: Check CSS and JavaScript
+        run: |
+          curl -fsS http://localhost:8080/style.css > /dev/null
+          curl -fsS http://localhost:8080/script.js > /dev/null
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f shopverse-test
