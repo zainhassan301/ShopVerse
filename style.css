@@ -3,7 +3,7 @@ body{margin:0 auto;width:92%;max-width:1140px;font:16px Arial,sans-serif;color:#
 header,nav,.row,section{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{height:80px;font-size:23px;letter-spacing:-1px}
 button,a,input,select{font:inherit;font-size:14px;padding:12px 18px;border-radius:30px;border:1px solid #ddd;background:white;color:inherit}
-button,a{cursor:pointer;background:#191a18;color:white;border:none;text-decoration:none;display:inline-block}
+button,a{cursor:pointer;background:#c5bcff;color:white;border:none;text-decoration:none;display:inline-block}
 button:hover,a:hover{background:#5346cb}
 section{background:#c5bcff;border-radius:26px;padding:3% 7%;overflow:hidden}
 small{font:bold 12px monospace;letter-spacing:1px}
