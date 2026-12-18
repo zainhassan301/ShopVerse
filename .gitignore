@@ -1,0 +1,7 @@
+.env
+*.pem
+*.key
+*.log
+*.zip
+.vscode/
+node_modules/
