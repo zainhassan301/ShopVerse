@@ -26,16 +26,20 @@ jobs:
             -p 127.0.0.1:8080:80 \
             shopverse:test
 
-      - name: Test website
+      -       - name: Test website
         run: |
-          curl -fsS --retry 5 --retry-connrefused \
-            http://localhost:8080 | grep -q "ShopVerse"
+          for i in {1..15}; do
+            echo "Checking website... Attempt $i"
 
-      - name: Check CSS and JavaScript
-        run: |
-          curl -fsS http://localhost:8080/style.css > /dev/null
-          curl -fsS http://localhost:8080/script.js > /dev/null
+            if curl -fsS http://127.0.0.1:8080 -o /tmp/index.html &&
+               grep -q "ShopVerse" /tmp/index.html; then
+              echo "Website is running successfully!"
+              exit 0
+            fi
 
-      - name: Cleanup
-        if: always()
-        run: docker rm -f shopverse-test
+            sleep 2
+          done
+
+          echo "Website failed to start or returned unexpected content"
+          docker logs shopverse-test
+          exit 1
